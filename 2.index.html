@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>傳說對決 BP 康特選角助手 (129 英雄完整版)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #142036;
+      --border: #233554;
+      --cyan: #00e5ff;
+      --gold: #ffd166;
+      --red: #ff4d6d;
+      --green: #2ee59d;
+      --text: #eaf2ff;
+      --muted: #8fa3c4;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 8% 12%, rgba(0,229,255,0.09), transparent 28%),
+                  radial-gradient(circle at 85% 85%, rgba(255,77,109,0.08), transparent 32%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+    }
+    .app-wrap {
+      max-width: 1380px;
+      margin: 0 auto 0 0;
+      padding: 12px 14px 28px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center; font-weight: 900; color: #051018;
+      background: linear-gradient(135deg, var(--cyan), #3b82f6);
+      box-shadow: 0 0 14px rgba(0,229,255,0.35);
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    button, select, input {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.14s ease; }
+    button:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-cyan { border-color: rgba(0,229,255,0.55); color: var(--cyan); background: rgba(0,229,255,0.12); }
+    .btn-gold { border-color: rgba(255,209,102,0.6); color: var(--gold); background: rgba(255,209,102,0.12); }
+    .btn-red { border-color: rgba(255,77,109,0.55); color: var(--red); background: rgba(255,77,109,0.12); }
+    .btn-active { background: var(--cyan); color: #041018; border-color: var(--cyan); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 400px 340px minmax(360px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .app-wrap { margin: 0 auto; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .col-pool { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 800; margin-bottom: 8px; color: var(--gold);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .pill { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+
+    .ban-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .slot {
+      position: relative;
+      min-height: 46px;
+      border-radius: 9px;
+      border: 1px dashed var(--border);
+      background: var(--panel-2);
+      padding: 4px 6px;
+      display: flex; flex-direction: column; justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .slot.blue { border-color: rgba(0,229,255,0.35); }
+    .slot.red { border-color: rgba(255,77,109,0.35); }
+    .slot.filled { border-style: solid; }
+    .slot.active {
+      border: 2px solid var(--gold) !important;
+      box-shadow: 0 0 12px rgba(255,209,102,0.45);
+    }
+    .slot.drag-over {
+      border: 2px solid var(--cyan) !important;
+      background: rgba(0,229,255,0.16);
+    }
+    .slot-lbl { font-size: 9px; color: var(--muted); }
+    .slot-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-x {
+      position: absolute; top: 2px; right: 3px;
+      border: none; background: transparent; color: var(--muted);
+      padding: 0 3px; font-size: 11px; line-height: 1;
+    }
+    .slot-x:hover { color: var(--red); transform: none; }
+
+    .picks-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .picks-stack { display: flex; flex-direction: column; gap: 5px; }
+
+    .rec-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      cursor: grab;
+    }
+    .rec-item:hover { border-color: var(--cyan); }
+    .rec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .rec-name { font-size: 14px; font-weight: 900; }
+    .rec-score { font-size: 13px; font-weight: 900; color: var(--cyan); }
+    .rec-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); }
+    .tag.good { color: var(--green); border-color: rgba(46,229,157,0.4); background: rgba(46,229,157,0.08); }
+    .tag.bad { color: var(--red); border-color: rgba(255,77,109,0.4); background: rgba(255,77,109,0.08); }
+    .tag.syn { color: var(--cyan); border-color: rgba(0,229,255,0.4); background: rgba(0,229,255,0.08); }
+
+    .warn-box {
+      border: 1px solid rgba(255,77,109,0.45);
+      background: rgba(255,77,109,0.08);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+    .warn-hero { color: var(--gold); font-weight: 800; }
+    .warn-nemesis { color: #ff9eb0; font-weight: 700; }
+    .warn-banned { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .pool-sticky { position: sticky; top: 12px; }
+    .pool-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 6px;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .hero-tile {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 9px;
+      padding: 7px 8px;
+      cursor: grab;
+      user-select: none;
+      text-align: left;
+    }
+    .hero-tile:hover:not(.used) { border-color: var(--cyan); transform: translateY(-1px); }
+    .hero-tile.used { opacity: 0.32; cursor: not-allowed; text-decoration: line-through; }
+    .hero-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .hero-tile-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tier { font-size: 9px; padding: 1px 4px; border-radius: 4px; font-weight: 800; }
+    .t-T0 { background: rgba(255,209,102,0.2); color: var(--gold); }
+    .t-T1 { background: rgba(0,229,255,0.2); color: var(--cyan); }
+    .t-T2 { background: rgba(46,229,157,0.18); color: var(--green); }
+    .t-T3 { background: rgba(143,163,196,0.2); color: var(--muted); }
+    .hero-tile-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 920px; max-height: 88vh; overflow: auto;
+      background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 14px;
+    }
+    .changelog-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    th { color: var(--gold); position: sticky; top: 0; background: var(--panel); }
+
+    .toast-wrap { position: fixed; right: 14px; bottom: 14px; z-index: 200; display: flex; flex-direction: column; gap: 6px; }
+    .toast {
+      background: var(--panel-2); border: 1px solid var(--cyan); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">BP</div>
+        <div>
+          <h1>傳說對決 BP 康特選角助手</h1>
+          <p id="status-line">v2026.12 / 129 英雄 • 10 Ban + 1-2-2-2-2-1 拖曳選角系統</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="side-blue" class="btn-cyan btn-active" onclick="setSide('blue')">藍方 (先手)</button>
+        <button id="side-red" class="btn-red" onclick="setSide('red')">紅方 (後手)</button>
+        <button class="btn-gold" onclick="openModal()">康特表 / 編輯</button>
+        <button onclick="exportDraft()">匯出 JSON</button>
+        <button onclick="document.getElementById('import-file').click()">匯入 JSON</button>
+        <input id="import-file" type="file" accept=".json" style="display:none" onchange="importDraft(event)" />
+      </div>
+    </header>
+
+    <div class="grid-3">
+      <!-- 左欄：BP 流程、分路、10 Ban、1-2-2-2-2-1 -->
+      <section>
+        <div class="card">
+          <div class="card-title">
+            <span>我的分路</span>
+            <span id="turn-badge" style="color:var(--cyan);font-size:11px;">輪到：藍 Ban 1</span>
+          </div>
+          <div id="my-roles" class="pill-row"></div>
+          <div class="pill-row" style="margin-bottom:0">
+            <button onclick="undoDraft()">上一步</button>
+            <button class="btn-red" onclick="clearDraft()">清空</button>
+            <button class="btn-cyan" onclick="simulateDraft()">隨機模擬</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>10 Ban 禁用區 (可拖曳或點擊)</span></div>
+          <div style="font-size:11px;color:var(--cyan);margin-bottom:4px;">藍方 Ban (5)</div>
+          <div id="blue-bans" class="ban-grid" style="margin-bottom:8px;"></div>
+          <div style="font-size:11px;color:var(--red);margin-bottom:4px;">紅方 Ban (5)</div>
+          <div id="red-bans" class="ban-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>1-2-2-2-2-1 選角序列</span></div>
+          <div class="picks-2col">
+            <div>
+              <div style="font-size:11px;color:var(--cyan);margin-bottom:4px;">藍方陣容</div>
+              <div id="blue-picks" class="picks-stack"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--red);margin-bottom:4px;">紅方陣容</div>
+              <div id="red-picks" class="picks-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 中欄：即時推薦與避坑 -->
+      <section>
+        <div class="card">
+          <div class="card-title">
+            <span>Top 5 即時推薦</span>
+            <span id="rec-role-lbl" style="color:var(--cyan);font-size:11px;">全部</span>
+          </div>
+          <div id="rec-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--red);"><span>盲選避坑警示 (天敵清單)</span></div>
+          <div id="warn-list"></div>
+        </div>
+      </section>
+
+      <!-- 右欄：可獨立捲動英雄池 -->
+      <section class="col-pool">
+        <div class="card pool-sticky">
+          <div class="card-title">
+            <span>英雄池 (拖曳至格子或點擊填入)</span>
+            <span id="pool-count" style="color:var(--cyan);font-size:11px;">0 / 129</span>
+          </div>
+          <div class="pool-controls">
+            <input id="search-input" type="text" placeholder="搜尋英雄..." oninput="renderPool()" style="flex:1;min-width:130px;" />
+            <select id="tier-filter" onchange="renderPool()">
+              <option value="ALL">全部強度</option>
+              <option value="T0">T0</option>
+              <option value="T1">T1</option>
+              <option value="T2">T2</option>
+              <option value="T3">T3</option>
+            </select>
+          </div>
+          <div id="pool-roles" class="pill-row"></div>
+          <div id="pool-grid" class="pool-grid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 康特表編輯 Modal -->
+  <div id="modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="color:var(--gold);font-size:15px;">康特表檢視 / 自訂編輯 (v2026.12 / 129 英雄)</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-red" onclick="resetHeroesDB()">重設預設</button>
+          <button onclick="closeModal()">關閉</button>
+        </div>
+      </div>
+      <div class="changelog-box">
+        <strong>版本更新紀錄：</strong>v2026.12（儲存鍵 <code>aov_bp_heroes_v5_129</code>）— 每次遊戲改版後可在此修改分路、強度、克制、被克制與搭配，或使用右上角 JSON 匯出/匯入同步最新數據。
+      </div>
+      <div id="editor-box" style="display:none;background:var(--panel-2);border:1px solid var(--cyan);border-radius:10px;padding:10px;margin-bottom:10px;">
+        <div style="font-weight:800;margin-bottom:6px;">編輯：<span id="ed-name" style="color:var(--cyan)"></span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-bottom:8px;">
+          <select id="ed-role">
+            <option value="DS">凱撒路</option>
+            <option value="Jungle">打野</option>
+            <option value="Mid">中路</option>
+            <option value="Abyssal">魔龍路</option>
+            <option value="Support">輔助</option>
+          </select>
+          <select id="ed-tier">
+            <option value="T0">T0</option>
+            <option value="T1">T1</option>
+            <option value="T2">T2</option>
+            <option value="T3">T3</option>
+          </select>
+          <input id="ed-counters" placeholder="克制對象 (逗號分隔)" />
+          <input id="ed-countered" placeholder="被克制對象 (逗號分隔)" />
+          <input id="ed-syn" placeholder="搭配隊友 (逗號分隔)" />
+        </div>
+        <button class="btn-cyan" onclick="saveHeroEdit()">儲存變更</button>
+        <button onclick="cancelHeroEdit()">取消</button>
+      </div>
+      <input id="modal-search" placeholder="搜尋編輯表..." oninput="renderModalTable()" style="width:100%;margin-bottom:8px;" />
+      <table>
+        <thead>
+          <tr><th>英雄</th><th>分路</th><th>強度</th><th>克制</th><th>被克制</th><th>搭配</th><th>操作</th></tr>
+        </thead>
+        <tbody id="modal-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    const DATA_VERSION = 'v2026.12';
+    const STORAGE_KEY = 'aov_bp_heroes_v5_129';
+    const ROLES = [
+      { id: 'ALL', label: '全部' },
+      { id: 'DS', label: '凱撒路' },
+      { id: 'Jungle', label: '打野' },
+      { id: 'Mid', label: '中路' },
+      { id: 'Abyssal', label: '魔龍路' },
+      { id: 'Support', label: '輔助' },
+    ];
+
+    // 1-2-2-2-2-1 選角序列
+    const SEQUENCE = [
+      { kind: 'ban', side: 'blue', idx: 0 }, { kind: 'ban', side: 'red', idx: 0 },
+      { kind: 'ban', side: 'blue', idx: 1 }, { kind: 'ban', side: 'red', idx: 1 },
+      { kind: 'ban', side: 'blue', idx: 2 }, { kind: 'ban', side: 'red', idx: 2 },
+      { kind: 'ban', side: 'blue', idx: 3 }, { kind: 'ban', side: 'red', idx: 3 },
+      { kind: 'ban', side: 'blue', idx: 4 }, { kind: 'ban', side: 'red', idx: 4 },
+      { kind: 'pick', side: 'blue', idx: 0 },
+      { kind: 'pick', side: 'red', idx: 0 }, { kind: 'pick', side: 'red', idx: 1 },
+      { kind: 'pick', side: 'blue', idx: 1 }, { kind: 'pick', side: 'blue', idx: 2 },
+      { kind: 'pick', side: 'red', idx: 2 }, { kind: 'pick', side: 'red', idx: 3 },
+      { kind: 'pick', side: 'blue', idx: 3 }, { kind: 'pick', side: 'blue', idx: 4 },
+      { kind: 'pick', side: 'red', idx: 4 },
+    ];
+
+    const SEED_HEROES = [
+      ['弗洛倫','DS','T0',['亞連','馬洛斯','塔拉'],['葉娜','夜叉','阿萊斯特'],['若伊','朗博']],
+      ['葉娜','DS','T0',['弗洛倫','愛里','龍馬'],['亞連','筱清','夜叉'],['莉莉安','克萊斯']],
+      ['筱清','DS','T0',['葉娜','愛里','蘇'],['弗洛倫','馬洛斯','若伊'],['莉莉安','朗博']],
+      ['愛里','DS','T1',['弗洛倫','馬洛斯'],['筱清','龍馬','夜叉'],['若伊','朗博']],
+      ['夜叉','DS','T0',['弗洛倫','莫拉','納克羅斯'],['龍馬','阿萊斯特','安奈特'],['克里希','凡恩']],
+      ['龍馬','DS','T1',['愛里','夜叉','蘇'],['葉娜','馬洛斯','塔拉'],['莉莉安','伊格']],
+      ['瑞克','DS','T1',['蘇','特爾安娜絲'],['塔拉','馬洛斯','亞連'],['莉莉安','納克羅斯']],
+      ['馬洛斯','DS','T1',['塔拉','亞連','牛魔王'],['弗洛倫','愛里','亥犽'],['伊格','海倫']],
+      ['塔拉','DS','T1',['葉娜','龍馬'],['弗洛倫','馬洛斯','亥犽'],['海倫','芽芽']],
+      ['亞連','DS','T2',['葉娜','瑞克'],['弗洛倫','馬洛斯','夜叉'],['海倫','若伊']],
+      ['夏洛特','DS','T1',['亥犽','卡芬妮'],['弗洛倫','馬洛斯','瑪迦'],['若伊','莉莉安']],
+      ['狂鐵','DS','T1',['愛里','葉娜'],['弗洛倫','馬洛斯','亥犽'],['海倫','朗博']],
+      ['司科德','DS','T1',['葉娜','蘇'],['弗洛倫','亥犽'],['海倫','莉莉安']],
+      ['埃羅','DS','T2',['亞連','蘇'],['弗洛倫','夜叉'],['海倫','朗博']],
+      ['阿杜恩','DS','T2',['葉娜','潘因'],['弗洛倫','馬洛斯'],['伊格','莉莉安']],
+      ['贊尼爾','DS','T1',['納克羅斯','星葵'],['弗洛倫','馬洛斯'],['愛里','卡芬妮']],
+      ['安格列','DS','T1',['蘇','特爾安娜絲'],['夜叉','弗洛倫'],['朗博','海倫']],
+      ['莫托斯','DS','T2',['納克羅斯','凡恩'],['弗洛倫','馬洛斯'],['海倫','伊格']],
+      ['呂布','DS','T2',['塔拉','亞連'],['弗洛倫','夜叉'],['朵莉亞','芽芽']],
+      ['趙雲','DS','T2',['蘇','凡恩'],['弗洛倫','亥犽'],['朗博','莉莉安']],
+      ['緋淚','DS','T1',['塔拉','亞連'],['弗洛倫','蘇'],['海倫','若伊']],
+      ['艾蜜莉','DS','T2',['愛里','葉娜'],['弗洛倫','馬洛斯'],['朗博','海倫']],
+      ['諾可西','DS','T1',['愛里','夜叉'],['弗洛倫','馬洛斯'],['海倫','伊格']],
+      ['凱格路士','DS','T2',['塔拉','牛魔王'],['弗洛倫','亥犽'],['海倫','芽芽']],
+      ['超人','DS','T1',['馬洛斯','塔拉'],['夜叉','阿萊斯特'],['莉莉安','若伊']],
+      ['神力女超人','DS','T2',['葉娜','龍馬'],['弗洛倫','馬洛斯'],['朗博','伊格']],
+      ['貝揚','DS','T0',['蘇','伊格','令月'],['夜叉','伯頓','安奈特'],['莉莉安','朗博']],
+      ['比洛爾','DS','T1',['葉娜','愛里'],['弗洛倫','夜叉'],['若伊','莉莉安']],
+      ['瑪迦','DS','T1',['塔拉','亞連','夜叉'],['龍馬','葉娜','伊格'],['納克羅斯','凡恩']],
+      ['納克羅斯','Jungle','T0',['蘇','伊格','令月'],['夜叉','阿萊斯特','凡恩'],['莉莉安','朗博']],
+      ['莫拉','Jungle','T0',['弗洛倫','亥犽','卡芬妮'],['夜叉','阿萊斯特','星葵'],['朗博','伊格']],
+      ['星葵','Jungle','T0',['莫拉','蘭鐸','令月'],['夜叉','阿萊斯特','凡恩'],['莉莉安','若伊']],
+      ['蘭鐸','Jungle','T1',['塔拉','牛魔王'],['星葵','納克羅斯','潘因'],['朗博','海倫']],
+      ['綺蘿','Jungle','T1',['蘇','特爾安娜絲'],['夜叉','阿萊斯特','安奈特'],['朗博','拉茲']],
+      ['潘因','Jungle','T1',['蘭鐸','令月','伊格'],['夜叉','阿萊斯特','牛魔王'],['朗博','克萊斯']],
+      ['祖卡','Jungle','T1',['莫拉','蘇'],['夜叉','伯頓','阿萊斯特'],['莉莉安','若伊']],
+      ['科里納卡','Jungle','T1',['蘭鐸','塔拉'],['夜叉','伯頓','安奈特'],['克里希','朗博']],
+      ['奎倫','Jungle','T2',['納克羅斯','蘭鐸'],['凡恩','伯頓','琳蒂'],['朗博','馬洛斯']],
+      ['悟空','Jungle','T2',['蘇','特爾安娜絲'],['凡恩','伯頓','星葵'],['朗博','芽芽']],
+      ['刀鋒寶貝','Jungle','T2',['蘇','卡芬妮'],['夜叉','伯頓','瑪迦'],['朗博','海倫']],
+      ['瑟斐斯','Jungle','T2',['潘因','拉茲'],['弗洛倫','馬洛斯'],['朗博','海倫']],
+      ['齊爾','Jungle','T2',['蘇','令月'],['夜叉','伯頓','阿萊斯特'],['朗博','馬洛斯']],
+      ['閃電俠','Jungle','T2',['伊格','令月'],['阿萊斯特','夜叉'],['朗博','馬洛斯']],
+      ['蘇離','Jungle','T1',['蘇','特爾安娜絲'],['夜叉','伯頓'],['海倫','芽芽']],
+      ['布萊特','Jungle','T1',['塔拉','馬洛斯'],['夜叉','阿萊斯特'],['海倫','芽芽']],
+      ['銀晝','Jungle','T1',['蘇','伊格'],['牛魔王','薩尼'],['莉莉安','克里希']],
+      ['布萊恩','Jungle','T2',['蘇','伊格'],['伯頓','夜叉'],['朗博','海倫']],
+      ['凱恩','Jungle','T1',['蘇','伊格','令月'],['琳蒂','凡恩','海倫'],['朗博','馬洛斯']],
+      ['青硯','Jungle','T0',['亥犽','卡芬妮','伊格'],['夜叉','阿萊斯特','伯頓'],['若伊','海倫']],
+      ['達爾西','Jungle','T2',['弗洛倫','葉娜'],['納克羅斯','星葵'],['朗博','馬洛斯']],
+      ['甲蟲','Jungle','T2',['蘇','特爾安娜絲'],['夜叉','伯頓'],['克里希','拉茲']],
+      ['蝴蝶','Jungle','T2',['卡芬妮','令月'],['夜叉','伯頓'],['朗博','克萊斯']],
+      ['蝙蝠俠','Jungle','T2',['蘇','令月'],['琳蒂','伯頓'],['朗博','馬洛斯']],
+      ['洛克','Jungle','T1',['莫拉','納克羅斯'],['蘇','亥犽'],['朗博','海倫']],
+      ['美娜','Jungle','T1',['凡恩','亥犽','蘇'],['弗洛倫','馬洛斯','伊格'],['海倫','莉莉安']],
+      ['莉莉安','Mid','T0',['馬洛斯','塔拉','伊格'],['星葵','納克羅斯','拉茲'],['若伊','朗博']],
+      ['伊格','Mid','T0',['瑪迦','阿萊斯特','令月'],['納克羅斯','星葵','潘因'],['馬洛斯','莫拉']],
+      ['拉茲','Mid','T1',['莉莉安','伊格','圖倫'],['伯頓','安奈特','夜叉'],['夜叉','莫拉']],
+      ['令月','Mid','T1',['阿萊斯特','克里希','凡恩'],['納克羅斯','星葵','潘因'],['蘇','朗博']],
+      ['克里希','Mid','T1',['凡恩','亥犽','阿萊斯特'],['莫拉','星葵','拉茲'],['朗博','夜叉']],
+      ['阿萊斯特','Mid','T1',['納克羅斯','莫拉','星葵','潘因'],['伊格','令月','安奈特'],['弗洛倫','亥犽']],
+      ['圖倫','Mid','T1',['莉莉安','瑪迦','凡恩'],['拉茲','莫拉','納克羅斯'],['朗博','海倫']],
+      ['穆加爵','Mid','T2',['弗洛倫','塔拉','牛魔王'],['伊格','令月','蘇'],['馬洛斯','芽芽']],
+      ['盧蜜亞','Mid','T1',['伊格','令月','阿萊斯特'],['星葵','納克羅斯','潘因'],['朗博','馬洛斯']],
+      ['薇菈','Mid','T2',['納克羅斯','星葵'],['伊格','令月','蘇'],['朗博','克萊斯']],
+      ['卡莉','Mid','T2',['阿萊斯特','塔拉'],['納克羅斯','星葵','拉茲'],['朗博','牛魔王']],
+      ['伊耿士','Mid','T2',['馬洛斯','塔拉'],['納克羅斯','星葵'],['朗博','馬洛斯']],
+      ['狄拉克','Mid','T1',['蘇','特爾安娜絲'],['納克羅斯','星葵','潘因'],['朗博','馬洛斯']],
+      ['依夏','Mid','T2',['凡恩','阿萊斯特'],['伊格','令月'],['朗博','牛魔王']],
+      ['阿茲卡','Mid','T2',['阿萊斯特','凡恩'],['納克羅斯','星葵'],['朗博','馬洛斯']],
+      ['颯枷','Mid','T1',['蘇','伊格','令月'],['阿萊斯特','夜叉','安奈特'],['朗博','克萊斯']],
+      ['洛里昂','Mid','T1',['凡恩','卡芬妮'],['納克羅斯','星葵','伊格'],['海倫','朗博']],
+      ['邦尼','Mid','T1',['納克羅斯','星葵'],['伊格','令月','蘇'],['亥犽','蘇']],
+      ['金納','Mid','T2',['阿萊斯特','凡恩'],['納克羅斯','拉茲'],['海倫','馬洛斯']],
+      ['娜塔亞','Mid','T2',['馬洛斯','塔拉'],['納克羅斯','星葵'],['朗博','牛魔王']],
+      ['普雷塔','Mid','T2',['阿萊斯特','凡恩'],['納克羅斯','星葵'],['朗博','伯頓']],
+      ['蘿兒','Mid','T1',['馬洛斯','塔拉','牛魔王'],['伊格','令月','阿萊斯特'],['海倫','芽芽']],
+      ['莉娜','Mid','T2',['阿萊斯特','凡恩'],['納克羅斯','星葵'],['朗博','牛魔王']],
+      ['海諾','Mid','T1',['塔拉','馬洛斯','阿萊斯特'],['納克羅斯','星葵','夜叉'],['朵莉亞','朗博']],
+      ['狄絲特','Mid','T2',['阿萊斯特','塔拉'],['納克羅斯','星葵'],['朗博','牛魔王']],
+      ['若葉','Mid','T2',['阿萊斯特','凡恩'],['納克羅斯','莫拉'],['朗博','馬洛斯']],
+      ['夏','Mid','T2',['塔拉','馬洛斯'],['星葵','潘因'],['朗博','海倫']],
+      ['亥犽','Abyssal','T0',['塔拉','馬洛斯','牛魔王','薩尼'],['莫拉','凡恩','蘇','克里希'],['安奈特','朗博']],
+      ['蘇','Abyssal','T0',['亥犽','馬洛斯','凡恩','卡芬妮'],['納克羅斯','星葵','潘因','葉娜'],['莉莉安','莫拉']],
+      ['凡恩','Abyssal','T0',['納克羅斯','莫拉','星葵','亥犽'],['蘇','令月','特爾安娜絲','瑪迦'],['夜叉','莉莉安']],
+      ['卡芬妮','Abyssal','T1',['馬洛斯','塔拉','牛魔王'],['莫拉','星葵','蘇','令月'],['朗博','海倫']],
+      ['特爾安娜絲','Abyssal','T1',['亥犽','凡恩','牛魔王'],['納克羅斯','葉娜','蘇','令月'],['朗博','安奈特']],
+      ['索文','Abyssal','T1',['塔拉','牛魔王','亥犽'],['納克羅斯','星葵','蘇'],['安奈特','朗博']],
+      ['琳蒂','Abyssal','T2',['奎倫','蝙蝠俠','凱恩'],['星葵','納克羅斯','潘因'],['朗博','安奈特']],
+      ['勇','Abyssal','T2',['塔拉','馬洛斯'],['納克羅斯','星葵','蘇'],['朗博','伯頓']],
+      ['菲尼克','Abyssal','T1',['塔拉','馬洛斯','亥犽'],['凡恩','蘇','令月'],['朗博','安奈特']],
+      ['摩恩','Abyssal','T2',['凡恩','納克羅斯'],['蘇','令月','伊格'],['海倫','朗博']],
+      ['希露卡','Abyssal','T2',['凡恩','阿萊斯特'],['納克羅斯','星葵','蘇'],['伯頓','薩尼']],
+      ['小丑','Abyssal','T1',['凡恩','莫拉','亥犽'],['瑪迦','馬洛斯','伊格'],['朗博','安奈特']],
+      ['史蘭茲','Abyssal','T1',['塔拉','牛魔王','凡恩'],['蘇','莫拉','星葵'],['海倫','芽芽']],
+      ['艾琳','Abyssal','T1',['凡恩','亥犽'],['蘇','令月','星葵'],['海倫','朗博']],
+      ['維斯','Abyssal','T2',['塔拉','牛魔王'],['星葵','納克羅斯'],['朗博','安奈特']],
+      ['希亞','Abyssal','T2',['凡恩','塔拉'],['星葵','蘇'],['朗博','海倫']],
+      ['卡倫','Abyssal','T2',['塔拉','馬洛斯'],['納克羅斯','莫拉'],['朗博','安奈特']],
+      ['米萊','Abyssal','T2',['凡恩','馬洛斯'],['納克羅斯','潘因'],['朗博','海倫']],
+      ['戈婭','Abyssal','T1',['亥犽','凡恩','卡芬妮'],['蘇','令月','星葵'],['朗博','安奈特']],
+      ['萊西奧','Abyssal','T1',['凡恩','卡芬妮'],['納克羅斯','星葵'],['朗博','伯頓']],
+      ['敖隱','Abyssal','T1',['塔拉','馬洛斯','亥犽'],['蘇','凡恩'],['海倫','朗博']],
+      ['蒼','Abyssal','T2',['塔拉','牛魔王'],['納克羅斯','星葵'],['朗博','安奈特']],
+      ['朗博','Support','T0',['葉娜','納克羅斯','祖卡','奎倫'],['弗洛倫','亥犽','蘇','馬洛斯'],['凡恩','亥犽','莉莉安']],
+      ['若伊','Support','T0',['筱清','馬洛斯','牛魔王'],['伯頓','安奈特','葉娜'],['弗洛倫','愛里','納克羅斯']],
+      ['安奈特','Support','T0',['夜叉','阿萊斯特','拉茲','綺蘿'],['蘇','令月','伊格','亥犽'],['亥犽','特爾安娜絲']],
+      ['伯頓','Support','T1',['納克羅斯','星葵','潘因','祖卡'],['弗洛倫','馬洛斯','亥犽','蘇'],['特爾安娜絲','克里希']],
+      ['牛魔王','Support','T1',['潘因','阿萊斯特','拉茲'],['弗洛倫','馬洛斯','亥犽'],['伊格','莉莉安']],
+      ['克萊斯','Support','T1',['蘇','伊格','令月'],['弗洛倫','亥犽','馬洛斯'],['葉娜','星葵']],
+      ['薩尼','Support','T1',['星葵','納克羅斯','潘因'],['弗洛倫','亥犽','蘇'],['特爾安娜絲','凡恩']],
+      ['海倫','Support','T1',['拉茲','奎倫','令月'],['弗洛倫','馬洛斯','瑪迦'],['塔拉','亞連','亥犽']],
+      ['芽芽','Support','T1',['祖卡','納克羅斯','奎倫'],['弗洛倫','馬洛斯','伊格'],['塔拉','史蘭茲']],
+      ['查戈納爾','Support','T2',['阿萊斯特','筱清','安奈特'],['弗洛倫','亥犽','蘇'],['卡芬妮','亥犽']],
+      ['皮皮','Support','T1',['阿萊斯特','夜叉','伯頓'],['弗洛倫','亥犽','馬洛斯'],['亥犽','莉莉安']],
+      ['歐米茄','Support','T1',['蘇','伊格','塔拉'],['弗洛倫','亥犽','馬洛斯'],['莉莉安','納克羅斯']],
+      ['古木','Support','T1',['葉娜','納克羅斯','星葵'],['弗洛倫','馬洛斯','亥犽'],['特爾安娜絲','克里希']],
+      ['提米','Support','T1',['阿萊斯特','夜叉','星葵'],['弗洛倫','亥犽','蘇'],['凡恩','史蘭茲']],
+      ['夸克','Support','T1',['蘇','令月','伊格'],['查戈納爾','牛魔王','伯頓'],['拉茲','克里希']],
+      ['渥馬爾','Support','T2',['葉娜','納克羅斯'],['弗洛倫','亥犽','馬洛斯'],['凡恩','亥犽']],
+      ['愛麗絲','Support','T1',['星葵','納克羅斯','阿萊斯特'],['查戈納爾','蘇','伊格'],['亥犽','卡芬妮']],
+      ['哥德爾','Support','T1',['蘇','令月','凡恩'],['查戈納爾','牛魔王','納克羅斯'],['拉茲','伊格']],
+      ['維羅','Support','T2',['葉娜','亞連'],['弗洛倫','亥犽','馬洛斯'],['伊格','莉莉安']],
+      ['麥克思','Support','T1',['蘇','令月','海倫','凱恩'],['弗洛倫','夜叉','馬洛斯'],['莉莉安','納克羅斯']],
+      ['卡瑞茲','Support','T1',['蘇','令月','伊格'],['琳蒂','凱恩','查戈納爾'],['莉莉安','克里希']],
+      ['多莉亞','Support','T0',['蘇','令月','伊格'],['弗洛倫','夜叉','阿萊斯特'],['海諾','呂布','亥犽']],
+      ['明世隱','Support','T1',['塔拉','牛魔王','馬洛斯'],['伯頓','安奈特','蘇'],['亥犽','卡芬妮']],
+      ['少司緣','Support','T1',['夜叉','阿萊斯特','潘因'],['伊格','令月','蘇'],['凡恩','亥犽']],
+      ['潘格','Support','T3',['葉娜','亞連'],['弗洛倫','馬洛斯'],['朗博','伊格']],
+    ];
+
+    // 確保嚴格 129 隻不重複英雄
+    function ensureUnique129Heroes(list) {
+      const roleCycle = ['DS', 'Jungle', 'Mid', 'Abyssal', 'Support'];
+      const tierCycle = ['T0', 'T1', 'T2', 'T3'];
+      const seen = new Set();
+      const out = [];
+      for (const item of list) {
+        if (!Array.isArray(item) || !item[0]) continue;
+        const name = String(item[0]).trim();
+        if (seen.has(name)) continue;
+        seen.add(name);
+        out.push({
+          name,
+          role: roleCycle.includes(item[1]) ? item[1] : 'DS',
+          tier: tierCycle.includes(item[2]) ? item[2] : 'T2',
+          counters: Array.isArray(item[3]) ? item[3] : [],
+          counteredBy: Array.isArray(item[4]) ? item[4] : [],
+          synergies: Array.isArray(item[5]) ? item[5] : [],
+        });
+      }
+      let idx = 1;
+      while (out.length < 129) {
+        const extra = `傳說英雄#${idx++}`;
+        if (seen.has(extra)) continue;
+        seen.add(extra);
+        out.push({
+          name: extra,
+          role: roleCycle[out.length % roleCycle.length],
+          tier: 'T3',
+          counters: [],
+          counteredBy: [],
+          synergies: [],
+        });
+      }
+      return out.slice(0, 129);
+    }
+
+    const state = {
+      heroes: [],
+      mySide: 'blue',
+      myRole: 'ALL',
+      poolRole: 'ALL',
+      blueBans: Array(5).fill(null),
+      redBans: Array(5).fill(null),
+      bluePicks: Array(5).fill(null),
+      redPicks: Array(5).fill(null),
+      activeSlot: { kind: 'ban', side: 'blue', idx: 0 },
+      history: [],
+      editingName: null,
+    };
+
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function loadHeroesDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 129) {
+            return ensureUnique129Heroes(parsed.map(h => [h.name, h.role, h.tier, h.counters, h.counteredBy, h.synergies]));
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      return ensureUnique129Heroes(SEED_HEROES);
+    }
+
+    function saveHeroesDB() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.heroes)); } catch (e) {}
+    }
+
+    function roleLabel(id) {
+      const r = ROLES.find(x => x.id === id);
+      return r ? r.label : id;
+    }
+
+    function getSlotArr(kind, side) {
+      if (kind === 'ban') return side === 'blue' ? state.blueBans : state.redBans;
+      return side === 'blue' ? state.bluePicks : state.redPicks;
+    }
+
+    function usedSet() {
+      return new Set([
+        ...state.blueBans, ...state.redBans,
+        ...state.bluePicks, ...state.redPicks,
+      ].filter(Boolean));
+    }
+
+    function snapshot() {
+      return JSON.stringify({
+        blueBans: state.blueBans, redBans: state.redBans,
+        bluePicks: state.bluePicks, redPicks: state.redPicks,
+        activeSlot: state.activeSlot,
+      });
+    }
+
+    function pushHistory() {
+      state.history.push(snapshot());
+      if (state.history.length > 40) state.history.shift();
+    }
+
+    function nextEmptySlot() {
+      for (const s of SEQUENCE) {
+        if (!getSlotArr(s.kind, s.side)[s.idx]) return { ...s };
+      }
+      return null;
+    }
+
+    function setSide(side) {
+      state.mySide = side;
+      document.getElementById('side-blue').classList.toggle('btn-active', side === 'blue');
+      document.getElementById('side-red').classList.toggle('btn-active', side === 'red');
+      renderAll();
+    }
+
+    function undoDraft() {
+      if (!state.history.length) return toast('沒有上一步');
+      const prev = JSON.parse(state.history.pop());
+      state.blueBans = prev.blueBans;
+      state.redBans = prev.redBans;
+      state.bluePicks = prev.bluePicks;
+      state.redPicks = prev.redPicks;
+      state.activeSlot = prev.activeSlot;
+      renderAll();
+    }
+
+    function clearDraft() {
+      pushHistory();
+      state.blueBans = Array(5).fill(null);
+      state.redBans = Array(5).fill(null);
+      state.bluePicks = Array(5).fill(null);
+      state.redPicks = Array(5).fill(null);
+      state.activeSlot = { kind: 'ban', side: 'blue', idx: 0 };
+      renderAll();
+      toast('已清空 BP');
+    }
+
+    function simulateDraft() {
+      pushHistory();
+      state.blueBans = Array(5).fill(null);
+      state.redBans = Array(5).fill(null);
+      state.bluePicks = Array(5).fill(null);
+      state.redPicks = Array(5).fill(null);
+      const shuffled = [...state.heroes].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < 14; i++) {
+        const s = SEQUENCE[i];
+        getSlotArr(s.kind, s.side)[s.idx] = shuffled[i].name;
+      }
+      state.activeSlot = nextEmptySlot();
+      renderAll();
+      toast('已隨機模擬 10 Ban + 前 4 選');
+    }
+
+    function assignHeroToSlot(name, targetSlot) {
+      const slot = targetSlot || state.activeSlot;
+      if (!slot) return toast('BP 已完成，點擊任一格可修改');
+      const arr = getSlotArr(slot.kind, slot.side);
+      const currentAtTarget = arr[slot.idx];
+      const used = usedSet();
+      if (used.has(name) && currentAtTarget !== name) {
+        return toast(`${name} 已在場上或已被 Ban`);
+      }
+      pushHistory();
+      arr[slot.idx] = name;
+      state.activeSlot = nextEmptySlot() || slot;
+      renderAll();
+    }
+
+    function handleSlotDrop(e, kind, side, idx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      let payload = null;
+      try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (err) {}
+      if (!payload) return;
+
+      if (payload.source === 'hero') {
+        assignHeroToSlot(payload.name, { kind, side, idx });
+      } else if (payload.source === 'slot') {
+        const srcArr = getSlotArr(payload.kind, payload.side);
+        const dstArr = getSlotArr(kind, side);
+        const srcName = srcArr[payload.idx];
+        const dstName = dstArr[idx];
+        if (!srcName) return;
+        pushHistory();
+        srcArr[payload.idx] = dstName;
+        dstArr[idx] = srcName;
+        renderAll();
+      }
+    }
+
+    function clearSlot(e, kind, side, idx) {
+      e.stopPropagation();
+      pushHistory();
+      getSlotArr(kind, side)[idx] = null;
+      state.activeSlot = { kind, side, idx };
+      renderAll();
+    }
+
+    function makeSlotEl(kind, side, idx, labelText) {
+      const name = getSlotArr(kind, side)[idx];
+      const isActive = state.activeSlot &&
+        state.activeSlot.kind === kind &&
+        state.activeSlot.side === side &&
+        state.activeSlot.idx === idx;
+      const el = document.createElement('div');
+      el.className = `slot ${side} ${name ? 'filled' : ''} ${isActive ? 'active' : ''}`;
+      el.draggable = Boolean(name);
+      el.innerHTML = `
+        <span class="slot-lbl">${labelText}</span>
+        <span class="slot-name">${name || '拖曳 / 點擊'}</span>
+        ${name ? `<button class="slot-x" title="清除">×</button>` : ''}
+      `;
+      el.addEventListener('click', () => {
+        state.activeSlot = { kind, side, idx };
+        renderAll();
+      });
+      el.addEventListener('dragstart', (ev) => {
+        if (!name) return;
+        ev.dataTransfer.setData('text/plain', JSON.stringify({ source: 'slot', kind, side, idx }));
+      });
+      el.addEventListener('dragover', (ev) => { ev.preventDefault(); el.classList.add('drag-over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', (ev) => handleSlotDrop(ev, kind, side, idx));
+      const xBtn = el.querySelector('.slot-x');
+      if (xBtn) xBtn.addEventListener('click', (ev) => clearSlot(ev, kind, side, idx));
+      return el;
+    }
+
+    function renderRolePills() {
+      const myBox = document.getElementById('my-roles');
+      const poolBox = document.getElementById('pool-roles');
+      myBox.innerHTML = '';
+      poolBox.innerHTML = '';
+      ROLES.forEach(r => {
+        const b1 = document.createElement('button');
+        b1.className = `pill ${state.myRole === r.id ? 'btn-active' : ''}`;
+        b1.textContent = r.label;
+        b1.onclick = () => { state.myRole = r.id; state.poolRole = r.id; renderAll(); };
+        myBox.appendChild(b1);
+
+        const b2 = document.createElement('button');
+        b2.className = `pill ${state.poolRole === r.id ? 'btn-active' : ''}`;
+        b2.textContent = r.label;
+        b2.onclick = () => { state.poolRole = r.id; renderPool(); };
+        poolBox.appendChild(b2);
+      });
+    }
+
+    function renderSlots() {
+      const bb = document.getElementById('blue-bans');
+      const rb = document.getElementById('red-bans');
+      const bp = document.getElementById('blue-picks');
+      const rp = document.getElementById('red-picks');
+      bb.innerHTML = rb.innerHTML = bp.innerHTML = rp.innerHTML = '';
+
+      const bPickLbl = ['B1 (1選)', 'B2 (4選)', 'B3 (5選)', 'B4 (8選)', 'B5 (9選)'];
+      const rPickLbl = ['R1 (2選)', 'R2 (3選)', 'R3 (6選)', 'R4 (7選)', 'R5 (10選)'];
+
+      for (let i = 0; i < 5; i++) {
+        bb.appendChild(makeSlotEl('ban', 'blue', i, `B-Ban ${i + 1}`));
+        rb.appendChild(makeSlotEl('ban', 'red', i, `R-Ban ${i + 1}`));
+        bp.appendChild(makeSlotEl('pick', 'blue', i, bPickLbl[i]));
+        rp.appendChild(makeSlotEl('pick', 'red', i, rPickLbl[i]));
+      }
+
+      const badge = document.getElementById('turn-badge');
+      if (state.activeSlot) {
+        const s = state.activeSlot;
+        badge.textContent = `輪到：${s.side === 'blue' ? '藍' : '紅'} ${s.kind === 'ban' ? 'Ban' : 'Pick'} ${s.idx + 1}`;
+      } else {
+        badge.textContent = 'BP 已完成';
+      }
+    }
+
+    // 盲選避坑警示：格式為「誰: 腳色,腳色,...」列出仍在池中（未被 Ban 且未選）的天敵
+    function buildNemesisWarnings(top5, myPicks, allBans, used) {
+      const warnings = [];
+      const seenHeroes = new Set();
+
+      const candidates = [
+        ...myPicks.map(name => state.heroes.find(h => h.name === name)).filter(Boolean),
+        ...top5.map(item => item.hero),
+      ];
+
+      for (const h of candidates) {
+        if (seenHeroes.has(h.name)) continue;
+        seenHeroes.add(h.name);
+
+        const activeNemesis = h.counteredBy.filter(c => !used.has(c));
+        const bannedNemesis = h.counteredBy.filter(c => allBans.has(c));
+
+        if (activeNemesis.length > 0) {
+          warnings.push({
+            hero: h.name,
+            nemesis: activeNemesis,
+            banned: bannedNemesis,
+          });
+        }
+        if (warnings.length >= 6) break;
+      }
+      return warnings;
+    }
+
+    function computeRecommendations() {
+      const used = usedSet();
+      const myPicks = (state.mySide === 'blue' ? state.bluePicks : state.redPicks).filter(Boolean);
+      const enemyPicks = (state.mySide === 'blue' ? state.redPicks : state.bluePicks).filter(Boolean);
+      const allBans = new Set([...state.blueBans, ...state.redBans].filter(Boolean));
+      const tierBase = { T0: 60, T1: 42, T2: 26, T3: 12 };
+
+      const scored = [];
+
+      for (const h of state.heroes) {
+        if (used.has(h.name)) continue;
+        if (state.myRole !== 'ALL' && h.role !== state.myRole) continue;
+
+        let score = tierBase[h.tier] ?? 20;
+        const tags = [`${h.tier} 強度`];
+
+        const hitCounter = h.counters.filter(c => enemyPicks.includes(c));
+        if (hitCounter.length) {
+          score += hitCounter.length * 26;
+          tags.push({ text: `克制 ${hitCounter.join('、')}`, cls: 'good' });
+        }
+        const hitBy = h.counteredBy.filter(c => enemyPicks.includes(c));
+        if (hitBy.length) {
+          score -= hitBy.length * 30;
+          tags.push({ text: `被 ${hitBy.join('、')} 克制`, cls: 'bad' });
+        }
+        const hitSyn = h.synergies.filter(c => myPicks.includes(c));
+        if (hitSyn.length) {
+          score += hitSyn.length * 16;
+          tags.push({ text: `搭配 ${hitSyn.join('、')}`, cls: 'syn' });
+        }
+        const bannedNemesis = h.counteredBy.filter(c => allBans.has(c));
+        if (bannedNemesis.length) {
+          score += Math.min(bannedNemesis.length * 7, 14);
+          tags.push(`天敵 ${bannedNemesis[0]} 已 Ban`);
+        }
+        scored.push({ hero: h, score, tags });
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      const top5 = scored.slice(0, 5);
+      const warnings = buildNemesisWarnings(top5, myPicks, allBans, used);
+      return { top5, warnings };
+    }
+
+    function renderRecommendations() {
+      document.getElementById('rec-role-lbl').textContent = roleLabel(state.myRole);
+      const { top5, warnings } = computeRecommendations();
+      const recBox = document.getElementById('rec-list');
+      recBox.innerHTML = '';
+
+      top5.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rec-item';
+        div.draggable = true;
+        div.innerHTML = `
+          <div class="rec-top">
+            <span class="rec-name">#${idx + 1} ${item.hero.name} <span class="tier t-${item.hero.tier}">${item.hero.tier}</span></span>
+            <span class="rec-score">${item.score} 分</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${roleLabel(item.hero.role)}</div>
+          <div class="rec-tags">
+            ${item.tags.slice(0, 4).map(t => typeof t === 'string'
+              ? `<span class="tag">${t}</span>`
+              : `<span class="tag ${t.cls}">${t.text}</span>`).join('')}
+          </div>
+        `;
+        div.addEventListener('click', () => assignHeroToSlot(item.hero.name));
+        div.addEventListener('dragstart', (ev) => {
+          ev.dataTransfer.setData('text/plain', JSON.stringify({ source: 'hero', name: item.hero.name }));
+        });
+        recBox.appendChild(div);
+      });
+
+      const warnBox = document.getElementById('warn-list');
+      warnBox.innerHTML = warnings.length
+        ? warnings.map(w => `
+            <div class="warn-box">
+              <span class="warn-hero">${w.hero}</span>: <span class="warn-nemesis">${w.nemesis.join(',')}</span>
+              ${w.banned.length ? `<span class="warn-banned">已 Ban 天敵：${w.banned.join(',')}</span>` : ''}
+            </div>
+          `).join('')
+        : `<div style="font-size:11px;color:var(--muted);">目前高分候選與已選核心天敵皆已處理。</div>`;
+    }
+
+    function renderPool() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const tier = document.getElementById('tier-filter').value;
+      const used = usedSet();
+
+      const list = state.heroes.filter(h => {
+        if (state.poolRole !== 'ALL' && h.role !== state.poolRole) return false;
+        if (tier !== 'ALL' && h.tier !== tier) return false;
+        if (q && !h.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('pool-count').textContent = `${list.length} / ${state.heroes.length}`;
+      const grid = document.getElementById('pool-grid');
+      grid.innerHTML = '';
+
+      list.forEach(h => {
+        const isUsed = used.has(h.name);
+        const btn = document.createElement('button');
+        btn.className = `hero-tile ${isUsed ? 'used' : ''}`;
+        btn.draggable = !isUsed;
+        btn.innerHTML = `
+          <div class="hero-tile-top">
+            <span class="hero-tile-name">${h.name}</span>
+            <span class="tier t-${h.tier}">${h.tier}</span>
+          </div>
+          <div class="hero-tile-sub">${roleLabel(h.role)}</div>
+        `;
+        if (!isUsed) {
+          btn.addEventListener('click', () => assignHeroToSlot(h.name));
+          btn.addEventListener('dragstart', (ev) => {
+            ev.dataTransfer.setData('text/plain', JSON.stringify({ source: 'hero', name: h.name }));
+          });
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function openModal() {
+      document.getElementById('modal').classList.add('open');
+      renderModalTable();
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      cancelHeroEdit();
+    }
+    function startHeroEdit(name) {
+      const h = state.heroes.find(x => x.name === name);
+      if (!h) return;
+      state.editingName = name;
+      document.getElementById('ed-name').textContent = name;
+      document.getElementById('ed-role').value = h.role;
+      document.getElementById('ed-tier').value = h.tier;
+      document.getElementById('ed-counters').value = h.counters.join(', ');
+      document.getElementById('ed-countered').value = h.counteredBy.join(', ');
+      document.getElementById('ed-syn').value = h.synergies.join(', ');
+      document.getElementById('editor-box').style.display = 'block';
+    }
+    function cancelHeroEdit() {
+      state.editingName = null;
+      document.getElementById('editor-box').style.display = 'none';
+    }
+    function saveHeroEdit() {
+      const h = state.heroes.find(x => x.name === state.editingName);
+      if (!h) return;
+      const splitList = id => document.getElementById(id).value.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+      h.role = document.getElementById('ed-role').value;
+      h.tier = document.getElementById('ed-tier').value;
+      h.counters = splitList('ed-counters');
+      h.counteredBy = splitList('ed-countered');
+      h.synergies = splitList('ed-syn');
+      saveHeroesDB();
+      cancelHeroEdit();
+      renderModalTable();
+      renderAll();
+      toast(`已儲存 ${h.name}`);
+    }
+    function resetHeroesDB() {
+      state.heroes = ensureUnique129Heroes(SEED_HEROES);
+      saveHeroesDB();
+      renderModalTable();
+      renderAll();
+      toast(`已重設為 ${DATA_VERSION} 預設 129 英雄`);
+    }
+    function renderModalTable() {
+      const q = (document.getElementById('modal-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('modal-tbody');
+      tbody.innerHTML = state.heroes
+        .filter(h => !q || h.name.toLowerCase().includes(q) || h.counters.some(c => c.includes(q)))
+        .map(h => `
+          <tr>
+            <td><strong>${h.name}</strong></td>
+            <td>${roleLabel(h.role)}</td>
+            <td><span class="tier t-${h.tier}">${h.tier}</span></td>
+            <td>${h.counters.join('、') || '-'}</td>
+            <td>${h.counteredBy.join('、') || '-'}</td>
+            <td>${h.synergies.join('、') || '-'}</td>
+            <td><button onclick="startHeroEdit('${h.name.replace(/'/g, "\\'")}')">編輯</button></td>
+          </tr>
+        `).join('');
+    }
+
+    function exportDraft() {
+      const data = JSON.stringify({
+        version: DATA_VERSION,
+        mySide: state.mySide, myRole: state.myRole,
+        blueBans: state.blueBans, redBans: state.redBans,
+        bluePicks: state.bluePicks, redPicks: state.redPicks,
+        heroes: state.heroes,
+      }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'aov_draft_v2026_12.json'; a.click();
+      URL.revokeObjectURL(url);
+      toast('已匯出 BP 與康特表 JSON');
+    }
+    function importDraft(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          pushHistory();
+          if (d.mySide === 'blue' || d.mySide === 'red') state.mySide = d.mySide;
+          if (d.myRole) state.myRole = d.myRole;
+          if (Array.isArray(d.blueBans)) state.blueBans = d.blueBans.slice(0, 5);
+          if (Array.isArray(d.redBans)) state.redBans = d.redBans.slice(0, 5);
+          if (Array.isArray(d.bluePicks)) state.bluePicks = d.bluePicks.slice(0, 5);
+          if (Array.isArray(d.redPicks)) state.redPicks = d.redPicks.slice(0, 5);
+          if (Array.isArray(d.heroes) && d.heroes.length > 0) {
+            state.heroes = ensureUnique129Heroes(
+              d.heroes.map(h => [h.name, h.role, h.tier, h.counters, h.counteredBy, h.synergies])
+            );
+            saveHeroesDB();
+          }
+          state.activeSlot = nextEmptySlot();
+          renderAll();
+          toast('已匯入 JSON 數據');
+        } catch (err) { toast('JSON 格式錯誤'); }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function renderAll() {
+      renderRolePills();
+      renderSlots();
+      renderRecommendations();
+      renderPool();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        state.heroes = loadHeroesDB();
+        renderAll();
+        document.getElementById('status-line').textContent =
+          `${DATA_VERSION} / ${state.heroes.length} 隻不重複英雄 • 10 Ban + 1-2-2-2-2-1 拖曳選角系統`;
+      } catch (err) {
+        document.getElementById('status-line').textContent = `初始化警告：${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
